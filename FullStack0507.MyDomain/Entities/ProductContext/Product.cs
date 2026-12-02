@@ -6,6 +6,7 @@ namespace FullStack0507.MyDomain.Entities.ProductContext;
 /// Modeling
 /// Class -> Properties , Methods
 /// </summary>
+/// [Entity]
 public class Product
 {
     public int Id { get; private set; }
@@ -13,6 +14,7 @@ public class Product
     public string Description { get; private set; }
     public Price Price { get; private set; }
     public string Barcode { get; private set; }
+    public long Quantity { get; private set; }
     public DateTime ExpireAt { get; private set; }
     public List<ProductImages> Images { get; set; }
     public List<ProductAttributes> Attributes { get; set; }

@@ -7,11 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="MediatR" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\FullStack0507.MyDomain\FullStack0507.MyDomain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Usecases\Products\Commands\DeleteProduct\" />
+    <Folder Include="Usecases\Products\Commands\UpdateProduct\" />
+    <Folder Include="Usecases\Products\Events\" />
   </ItemGroup>
 
 </Project>

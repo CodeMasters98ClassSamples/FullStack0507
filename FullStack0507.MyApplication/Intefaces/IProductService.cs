@@ -1,7 +1,7 @@
 ﻿using FullStack0507.MyApplication.Contracts;
 using FullStack0507.MyDomain.Entities.ProductContext;
 
-namespace FullStack0507.MyWebApi.Intefaces;
+namespace FullStack0507.MyApplication.Intefaces;
 
 public interface IProductService : ICustomService<Product>
 {

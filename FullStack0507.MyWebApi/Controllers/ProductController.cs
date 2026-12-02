@@ -1,10 +1,13 @@
 ﻿using Asp.Versioning;
+using FullStack0507.MyApplication.Intefaces;
+using FullStack0507.MyApplication.Usecases.Products.Commands.AddProduct;
 using FullStack0507.MyDomain.Entities.ProductContext;
-using FullStack0507.MyWebApi.Dtos;
-using FullStack0507.MyWebApi.Intefaces;
 using FullStack0507.MySharedApplication.Wrappers;
+using FullStack0507.MyWebApi.Dtos;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using System.Threading;
 
 namespace FullStack0507.MyWebApi.Controllers;
 
@@ -19,46 +22,28 @@ public class ProductController : ControllerBase
 {
     //Design Pattern -> Resuable code
     //Dependancy Injection -> Pattern
-    private IProductService _productService;
+    private readonly ISender _sender;
+
     private ILogger<ProductController> _logger;
-    public ProductController(IProductService productService, ILogger<ProductController> logger)
+    public ProductController(IProductService productService, ILogger<ProductController> logger, ISender sender)
     {
-        _productService = productService;
         _logger = logger;
+        _sender = sender;
     }
 
     //Best practise
     //Method => action , service , api
     [HttpPost]
-    public async Task<IActionResult> Add([FromBody] AddProductRequest dto)
+    public async Task<IActionResult> Add([FromBody] AddProductCommand command, CancellationToken ct)
     {
-        _logger.LogDebug("ASKNDKLAD");
-
-        //SaveData -> Data Application (Database, cache , file , .. , queue)
-
-        if (dto.price <= 0)
-        {
-            return BadRequest(Result.Failure(Error.InValidPrice, status: HttpStatusCode.BadRequest));
-        }
-
-        //Map Dto -> Model
-        //Extension method, Package -> mapster , automapper
-        Product product = Product.Add(dto.name, dto.description, dto.price, dto.barcode);
-        var result = Result.Success(_productService.Add(product));
-
+        var result = Result.Success(await _sender.Send(command, ct));
         return Ok(result);
     }
 
     [HttpPut]
     public string Update(string description, string name)
     {
-        //Product product = new Product()
-        //{
-        //    Price = 100000,
-        //    Description = description,
-        //    Name = name,
-        //};
-        //bool result = _productService.Update(product);
+       
 
         return "";
     }
@@ -66,6 +51,9 @@ public class ProductController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetById(int id)
     {
+        //Cache Check
+
+        //Db Check
         Product? result = _productService.GetById(id);
         if (result is null)
             return NotFound();

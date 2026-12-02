@@ -3,6 +3,9 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+# Serilog rolling log files (written by FullStack0507.MyWebApi)
+Logs/
+
 # User-specific files
 *.rsuser
 *.suo
@@ -361,3 +364,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Docker compose secrets: the .env holds the SQL Server SA password.
+# .env.example is the committed template.
+.env
+.env.*
+!.env.example

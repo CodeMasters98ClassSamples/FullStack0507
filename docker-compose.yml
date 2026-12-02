@@ -1,0 +1,95 @@
+# Docker Compose stack for FullStack0507.MyWebApi + SQL Server.
+#
+#   cp .env.example .env     # then set MSSQL_SA_PASSWORD
+#   docker compose up -d --build
+#
+# The connection string is passed as the standard .NET environment variable
+# "ConnectionStrings__AppDbContext", which overrides appsettings.json.
+
+x-sqlserver-common: &sqlserver-common
+  image: mcr.microsoft.com/mssql/server:2022-latest
+  restart: unless-stopped
+  environment:
+    ACCEPT_EULA: "Y"
+    MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env (min. 8 chars, upper + lower + digit + symbol)}
+    MSSQL_PID: ${MSSQL_PID:-Developer}
+    # SQL Server refuses to start with less than ~2 GB of RAM.
+    MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
+  healthcheck:
+    # mssql-tools lives in /opt/mssql-tools18/bin on the 2022 image (-C trusts the self-signed certificate).
+    test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -l 2 -Q \"SELECT 1\" -b -o /dev/null || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -l 2 -Q \"SELECT 1\" -b -o /dev/null"]
+    interval: 10s
+    timeout: 10s
+    retries: 12
+    start_period: 40s
+
+services:
+  # The database the API connects to.
+  sqlserver:
+    <<: *sqlserver-common
+    container_name: fullstack0507-sqlserver
+    # Only publish this when you want to connect from the host (SSMS / Azure Data Studio).
+    ports:
+      - "${MSSQL_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - fullstack0507
+
+  # Second, isolated instance for running the API against a throwaway database
+  # (useful for tests or for reproducing a "clean install" without touching the
+  # persistent sqlserver-data volume). Start it with:
+  #   docker compose --profile tests up -d
+  sqlserver-tests:
+    <<: *sqlserver-common
+    container_name: fullstack0507-sqlserver-tests
+    profiles: ["tests"]
+    ports:
+      - "${MSSQL_TESTS_PORT:-1434}:1433"
+    networks:
+      - fullstack0507
+
+  api:
+    build:
+      context: .
+      dockerfile: FullStack0507.MyWebApi/Dockerfile
+      args:
+        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION:-Release}
+    image: fullstack0507-mywebapi:${IMAGE_TAG:-latest}
+    container_name: fullstack0507-mywebapi
+    restart: unless-stopped
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_HTTP_PORTS: "8080"
+      # No HTTPS in the container: TLS is terminated by the reverse proxy in front of it.
+      # Without these, UseHttpsRedirection() could not resolve a target port and the API
+      # answers 500 to every plain HTTP request.
+      ASPNETCORE_HTTPS_PORTS: ""
+      ConnectionStrings__AppDbContext: "Server=sqlserver,1433;Database=${SQL_DATABASE:-ProductDb};User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=False;"
+      # Set to false when migrations are applied by a pipeline instead of the app itself.
+      Database__MigrateOnStartup: ${DB_MIGRATE_ON_STARTUP:-true}
+    ports:
+      - "${API_HTTP_PORT:-8080}:8080"
+    volumes:
+      # Serilog rolling file sink (appsettings.json -> "Logs/log-.txt").
+      - api-logs:/app/Logs
+    healthcheck:
+      # The container image is Ubuntu (not chiseled), so curl is available.
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - fullstack0507
+
+networks:
+  fullstack0507:
+    driver: bridge
+
+volumes:
+  sqlserver-data:
+  api-logs:

@@ -1,8 +1,8 @@
-﻿using FullStack0507.MyDomain.Entities.ProductContext;
+﻿using FullStack0507.MyApplication.Intefaces;
+using FullStack0507.MyDomain.Entities.ProductContext;
 using FullStack0507.MyInfrastructure.Persistence.Contexts;
-using FullStack0507.MyWebApi.Intefaces;
 
-namespace FullStack0507.MyWebApi.Services;
+namespace FullStack0507.MyInfrastructure.Services;
 
 public class ProductService : IProductService
 {
@@ -45,12 +45,14 @@ public class ProductService : IProductService
 
     public List<Product> GetAll()
     {
-        throw new NotImplementedException();
+        var products = _appDbContext.Products.ToList();
+        return products;
     }
 
     public Product? GetById(int id)
     {
-        throw new NotImplementedException();
+        var product = _appDbContext.Products.FirstOrDefault(x => x.Id == id);
+        return product;
     }
 
     public Product GetProductById(int id)

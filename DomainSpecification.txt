@@ -218,7 +218,6 @@ change
 
 + CPM -> Central Package!!
 + EF 
-
 + https://console.liara.ir/one-click-apps
 + sandbox
 + namespace and cgroup
@@ -226,3 +225,25 @@ change
 + Microfrontend
 + Add migration & build
 + CPM -> https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management
+
++ Serilog
++ Docker Compose
+
+
++ Ram
++ Cpu
++ Storage
++ Network
++ Eventual Consisitancy ?
+
+آیا دواپس هم تحت تاثیر هوش مصنوعی قرار میگیره؟
+
+
++ Docker Compose -> Service + Db + redis + monogo
++ Compelete Commands and queries for Product Entity
++ Use result Pattern in Application Layer
++ Use Reflection for product interface and Table registration
++ DbContext Readonly
+
++ X.Com
++ analytics.X.Com -> Docker ->  Dohttps://umami.is/ -> 

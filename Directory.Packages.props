@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup Label="Aspire (AppHost)">
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="13.6.5" />
+    <PackageVersion Include="MediatR" Version="15.0.0" />
     <PackageVersion Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
   </ItemGroup>
   <ItemGroup Label="Aspire (ServiceDefaults)">
@@ -36,12 +37,26 @@
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
     <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.2.3" />
   </ItemGroup>
+  <ItemGroup Label="Serilog">
+    <!-- 10.x is the .NET 10 line: it targets net10.0 and only needs Microsoft.Extensions.* 10.x,
+         which matches the centrally pinned versions below (11.x would force Microsoft.Extensions 11.0.0). -->
+    <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
+    <!-- Pulled transitively by Serilog.AspNetCore; declared explicitly because the API configures the file sink by name. -->
+    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+    <!-- Provide WithMachineName() / WithThreadId(), used by AddMySerilog to tag every event. -->
+    <PackageVersion Include="Serilog.Enrichers.Environment" Version="3.0.1" />
+    <PackageVersion Include="Serilog.Enrichers.Thread" Version="3.1.0" />
+  </ItemGroup>
   <ItemGroup Label="Entity Framework Core">
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.13" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.13" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.13" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.13" />
+    <!-- Keep the whole EF Core line in lockstep: Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore
+         (below) depends on Microsoft.EntityFrameworkCore.Relational 10.0.14, so pinning the rest to 10.0.13
+         made the app load Microsoft.EntityFrameworkCore.dll 10.0.13 next to Relational 10.0.14 and every
+         DbContext resolution failed at runtime with a FileNotFoundException. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.14" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.14" />
   </ItemGroup>
   <ItemGroup Label="Microsoft.Extensions">
     <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.14" />
@@ -52,9 +67,9 @@
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.14" />
   </ItemGroup>
   <ItemGroup Label="Transitive pinning (security)">
-    <!-- Pulled transitively by the EF Core tools 10.0.13.
+    <!-- Pulled transitively by the EF Core tools 10.0.14.
          10.0.12 and older are affected by GHSA-846f-f764-76mx (CVE-2026-84008, high). -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
     <!-- Pulled transitively by Aspire.Hosting 13.6.5 (AppHost).
          2.5.192 and older are affected by GHSA-hv8m-jj95-wg3x (CVE-2026-48109, high) and others. -->
     <PackageVersion Include="MessagePack" Version="2.5.307" />
