@@ -15,6 +15,10 @@ builder.AddMySerilog();
 string connectionString = builder.Configuration.GetConnectionString("AppDbContext") ??
     throw new InvalidOperationException("Connection string 'AppDbContext' not found.");
 
+//Read-only data source for reporting / query-only paths. Optional: it falls back to the
+//write connection string when only "AppDbContext" is configured.
+string readonlyConnectionString = builder.Configuration.GetConnectionString("AppDbContextReadonly") ?? connectionString;
+
 builder.AddServiceDefaults();
 // Add services to the container.
 builder.Services.AddControllers();
@@ -29,7 +33,7 @@ builder.Services
     .AddMyCors(MyAllowSpecificOrigins)
     .AddMyVersion()
     .AddMyApplicaion()
-    .AddMyInfrastructure(connectionString);
+    .AddMyInfrastructure(connectionString, readonlyConnectionString);
 
 var app = builder.Build();
 

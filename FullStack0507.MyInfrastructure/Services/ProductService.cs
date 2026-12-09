@@ -55,6 +55,12 @@ public class ProductService : IProductService
         return product;
     }
 
+    public Product? GetByBarcode(string barcode)
+    {
+        var product = _appDbContext.Products.FirstOrDefault(x => x.Barcode == barcode);
+        return product;
+    }
+
     public Product GetProductById(int id)
     {
         var product = _appDbContext.Products.FirstOrDefault(x => x.Id == id);

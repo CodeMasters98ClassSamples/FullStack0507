@@ -238,12 +238,24 @@ change
 
 آیا دواپس هم تحت تاثیر هوش مصنوعی قرار میگیره؟
 
++ High Level Design نباید به Low Level Design وابسته شود.
 
-+ Docker Compose -> Service + Db + redis + monogo
+Jalase 10
 + Compelete Commands and queries for Product Entity
 + Use result Pattern in Application Layer
 + Use Reflection for product interface and Table registration
 + DbContext Readonly
+
+Jalase 11
++ Compelete infra
++ Identity Package
++ Docker Compose -> Service + Db + redis + monogo
+
+
++ Application Layer Business
++ Domain Layer Business
++ Soft Delete
++ Hard Delete
 
 + X.Com
 + analytics.X.Com -> Docker ->  Dohttps://umami.is/ -> 

@@ -1,39 +1,44 @@
-﻿using FullStack0507.MyDomain.Entities.ProductContext;
+﻿using FullStack0507.MyApplication.Contracts;
+using FullStack0507.MyDomain.Entities.ProductContext;
+using FullStack0507.MyInfrastructure.Persistence.Consts;
+using FullStack0507.MySharedApplication.Wrappers;
+using FullStack0507.MySharedInfrastructure.Extensions;
+using FullStack0507.MySharedInfrastructure.Seeder;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
 
 namespace FullStack0507.MyInfrastructure.Persistence.Contexts;
 
-public class AppDbContext : DbContext
+public class AppDbContext : DbContext, IAppDbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
 
-    public DbSet<Product> Products { get; set; }
-
-    //Config
-    //Bind
-    //Table
-    //Seed
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<Product>(builder =>
-        {
-            //Value object -> owned type (same table, column named 'Price')
-            builder.OwnsOne(product => product.Price, price =>
-            {
-                price.Property(p => p.Value)
-                    .HasColumnName("Price")
-                    .HasPrecision(18, 2)
-                    .IsRequired();
+        modelBuilder
+            .HasDefaultSchema(EntitySchema.Product)
+            .RegisterAllEntities(typeof(FullStack0507.MyDomain.ConfigureLayer).Assembly)
+            .RegisterAllSeeders(typeof(IBaseSeeder<>).Assembly)
+            .ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly())
+            ;
+    }
 
-                price.Property(p => p.Currency)
-                    .HasColumnName("PriceCurrency")
-                    .HasMaxLength(3)
-                    .IsRequired();
-            });
-        });
+
+    public DbSet<Product> Products { get; set; }
+
+    public Task<Result> TrySaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
+
+
+    Task IAppDbContext.SaveChangesAsync(CancellationToken ct)
+    {
+        return SaveChangesAsync(ct);
     }
 }

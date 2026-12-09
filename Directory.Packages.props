@@ -37,6 +37,13 @@
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
     <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.2.3" />
   </ItemGroup>
+  <ItemGroup Label="Validation">
+    <!-- Core library + the DI package that brings AddValidatorsFromAssembly (assembly scanning).
+         The ASP.NET Core auto-validation package is deprecated in 12.x: the validation runs
+         as a MediatR pipeline behaviour instead (see ValidationBehavior). -->
+    <PackageVersion Include="FluentValidation" Version="12.1.1" />
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
+  </ItemGroup>
   <ItemGroup Label="Serilog">
     <!-- 10.x is the .NET 10 line: it targets net10.0 and only needs Microsoft.Extensions.* 10.x,
          which matches the centrally pinned versions below (11.x would force Microsoft.Extensions 11.0.0). -->

@@ -8,7 +8,7 @@ public static class ResultExtensions
     public static IActionResult ToActionResult(this Result result)
     {
         if (result.IsSuccess)
-            return new OkObjectResult(result);
+            return new ObjectResult(result) { StatusCode = (int)result.Status };
 
         return new ObjectResult(result)
         {
@@ -19,7 +19,7 @@ public static class ResultExtensions
     public static IActionResult ToActionResult<T>(this Result<T> result)
     {
         if (result.IsSuccess)
-            return new OkObjectResult(result);
+            return new ObjectResult(result) { StatusCode = (int)result.Status };
 
         return new ObjectResult(result)
         {
@@ -30,7 +30,7 @@ public static class ResultExtensions
     public static IActionResult ToActionResult<T>(this Result<T> result, ControllerBase controller)
     {
         if (result.IsSuccess)
-            return new OkObjectResult(result);
+            return new ObjectResult(result) { StatusCode = (int)result.Status };
 
         var problemDetails = new ProblemDetails
         {

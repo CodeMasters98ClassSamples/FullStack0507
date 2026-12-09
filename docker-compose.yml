@@ -69,6 +69,8 @@ services:
       # answers 500 to every plain HTTP request.
       ASPNETCORE_HTTPS_PORTS: ""
       ConnectionStrings__AppDbContext: "Server=sqlserver,1433;Database=${SQL_DATABASE:-ProductDb};User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=False;"
+      # Read-only data source; point it at a read-only login / read replica in real deployments.
+      ConnectionStrings__AppDbContextReadonly: "Server=sqlserver,1433;Database=${SQL_DATABASE:-ProductDb};User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=False;ApplicationIntent=ReadOnly;"
       # Set to false when migrations are applied by a pipeline instead of the app itself.
       Database__MigrateOnStartup: ${DB_MIGRATE_ON_STARTUP:-true}
     ports:

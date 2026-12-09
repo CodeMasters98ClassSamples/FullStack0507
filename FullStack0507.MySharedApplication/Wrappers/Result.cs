@@ -9,6 +9,13 @@ public record Error(string Code, string Message)
     public static readonly Error NullValue = new("Error.NullValue", "A null value was encountered.");
     public static readonly Error UserInavlid = new("Error.UserInValid", "Invalid usename!");
     public static readonly Error InValidPrice = new("Error.InValidPrice", "InValidPrice!");
+
+    //Product use cases
+    public static readonly Error ProductNotFound = new("Error.Product.NotFound", "محصولی با این شناسه یافت نشد.");
+    public static readonly Error ProductAlreadyExists = new("Error.Product.AlreadyExists", "محصولی با این بارکد قبلا ثبت شده است.");
+    public static readonly Error ProductInvalidName = new("Error.Product.InvalidName", "لطفا نام محصول را به صورت صحیح وارد نمایید.");
+    public static readonly Error ProductInvalidDescription = new("Error.Product.InvalidDescription", "لطفا توضیحات محصول را به صورت صحیح وارد نمایید.");
+    public static readonly Error ProductInvalidBarcode = new("Error.Product.InvalidBarcode", "لطفا بارکد را به صورت صحیح وارد نمایید.");
 }
 
 public class Result
@@ -17,7 +24,7 @@ public class Result
     //propertries
     public bool IsSuccess { get; init; }
     public bool IsFailure => !IsSuccess;
-    public string Message { get; set; }
+    public string? Message { get; set; }
     public HttpStatusCode Status { get; init; }
     public Error? Error { get; init; }
 
@@ -82,4 +89,17 @@ public class Result<T> : Result
     /// <returns></returns>
     public TResult Match<TResult>(Func<T, TResult> onSuccess, Func<Error, TResult> onFailure) =>
         IsSuccess ? onSuccess(Data!) : onFailure(Error!);
+}
+
+/// <summary>
+/// Wrapper for a page of data (GetAllProducts and every other list query),
+/// so the pagination metadata travels inside the same <see cref="Result{T}"/> envelope.
+/// </summary>
+public sealed record PagedResponse<T>(IReadOnlyList<T> Items, int PageNumber, int PageSize, int TotalCount)
+{
+    public int TotalPages => PageSize <= 0 ? 0 : (int)Math.Ceiling(TotalCount / (double)PageSize);
+
+    public bool HasPreviousPage => PageNumber > 1;
+
+    public bool HasNextPage => PageNumber < TotalPages;
 }

@@ -1,10 +1,12 @@
-﻿using System;
+﻿using FullStack0507.MySharedDomain.Entities;
+using System;
 using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using System.Text;
 
 namespace FullStack0507.MyDomain.Entities.OrderContext.OrderAggregate;
 
+[Entity]
 public class Order
 {
     public int Id { get; set; }

@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\FullStack0507.MySharedDomain\FullStack0507.MySharedDomain.csproj" />
+  </ItemGroup>
+
 </Project>

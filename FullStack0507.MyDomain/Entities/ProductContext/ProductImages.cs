@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using FullStack0507.MySharedDomain.Entities;
 
 namespace FullStack0507.MyDomain.Entities.ProductContext;
 
+[Entity]
 public class ProductImages
 {
     public int Id { get; set; }

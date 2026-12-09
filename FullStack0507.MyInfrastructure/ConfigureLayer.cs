@@ -65,10 +65,29 @@ public static class ConfigureLayer
         await serviceProvider.ApplyMigrationsAsync(cancellationToken);
     }
 
-    public static IServiceCollection AddMyInfrastructure(this IServiceCollection services, string connectionString)
+    /// <summary>
+    /// Registers the write context plus the read-only context.
+    /// <paramref name="readonlyConnectionString"/> is optional: when it is not configured the
+    /// read-only context falls back to the write connection string (and only its NoTracking /
+    /// SaveChanges guard protects the data), so a deployment without a read-only login still works.
+    /// </summary>
+    public static IServiceCollection AddMyInfrastructure(
+        this IServiceCollection services,
+        string connectionString,
+        string? readonlyConnectionString = null)
     {
         services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(connectionString));
+
+        string readOnlyConnection = string.IsNullOrWhiteSpace(readonlyConnectionString)
+            ? connectionString
+            : readonlyConnectionString;
+
+        //Queries through this context are never tracked, so a read path cannot mark an entity as
+        //Modified; SaveChanges is guarded as well (see AppDbContextReadonly).
+        services.AddDbContext<AppDbContextReadonly>(options =>
+                options.UseSqlServer(readOnlyConnection)
+                    .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
 
         //bool develop = true;
         //if (develop)

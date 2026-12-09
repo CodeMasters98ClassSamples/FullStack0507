@@ -7,17 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="MediatR" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\FullStack0507.MyDomain\FullStack0507.MyDomain.csproj" />
+    <ProjectReference Include="..\FullStack0507.MySharedApplication\FullStack0507.MySharedApplication.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Usecases\Products\Commands\DeleteProduct\" />
-    <Folder Include="Usecases\Products\Commands\UpdateProduct\" />
     <Folder Include="Usecases\Products\Events\" />
   </ItemGroup>
 
