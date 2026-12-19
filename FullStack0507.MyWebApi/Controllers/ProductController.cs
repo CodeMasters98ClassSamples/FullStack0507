@@ -7,6 +7,7 @@ using FullStack0507.MyApplication.Usecases.Products.Queries.GetProductById;
 using FullStack0507.MySharedApplication.Wrappers;
 using FullStack0507.MySharedPresentation.Extensions;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FullStack0507.MyWebApi.Controllers;
@@ -35,6 +36,7 @@ public class ProductController : ControllerBase
 
     //Best practise
     //Method => action , service , api
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Add([FromBody] AddProductCommand command, CancellationToken ct)
     {
@@ -46,6 +48,8 @@ public class ProductController : ControllerBase
     public async Task<IActionResult> Update([FromBody] UpdateProductCommand command, CancellationToken ct)
     {
         Result<int> result = await _sender.Send(command, ct);
+        //return BadRequest();
+        return Unauthorized();
         return result.ToActionResult(this);
     }
 

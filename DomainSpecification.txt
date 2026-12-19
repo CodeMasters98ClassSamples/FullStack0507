@@ -259,3 +259,47 @@ Jalase 11
 
 + X.Com
 + analytics.X.Com -> Docker ->  Dohttps://umami.is/ -> 
+
+
+Linux -> توذیعهای 
+
+Api
+Action
+Service
+route
+endpoint
+
+User -> Parham
+Role
+Permission
+
+Key / token / credential -> expiration time ? -> hold?
+
+long term key
+short term key
+
+Infra => dependancies
+Layer => dll , exe
+Problem ? -> architectural Pattern -> Clean Architecture ->  Presenattion, Infra , Application , Domain
+
+: presentation => Application => Infra
+
+
+
+Create Database
+Create Tables (Identity) -> User (username , password , mobile , isverified ,..) , Role , Permission , menus ,
+defualt business rules
+Create API
+Create Service
+
+Postman
+Auth Type in postman
+
+sign data
+
+fix on service: 
+	AccountService
+	SignInManager
+	SSO
+	DB init
+	Compelete services
